@@ -1,8 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Appearance, DockDensity, DockPosition, DockWidget, GenieSpeed, IslandStyle, PlayerStyle, UsageGauge, WeatherStyle, WindowPreviews } from "./config";
-export { MascotPreview } from "./MascotPreview";
-import claudeLogo from "./assets/usage/claude.svg";
-import codexLogo from "./assets/usage/codex.svg";
+import type { Appearance, DockDensity, DockPosition, GenieSpeed, IslandStyle, PlayerStyle, WindowPreviews } from "./config";
 import downloadsIcon from "./assets/icons/downloads.webp";
 import explorerIcon from "./assets/icons/file-explorer.webp";
 import trashIcon from "./assets/icons/recycle-bin.webp";
@@ -118,7 +115,6 @@ export function IslandPreview({ style, wallpaper }: { style: IslandStyle; wallpa
       </span>
       : <span className="island-bubbles">
         <span className="island-bubble"><NowPlaying /></span>
-        <span className="island-bubble"><img src={claudeLogo} alt="" /><b>40%</b></span>
       </span>}
     <span className="preview-window island-window"><i /><i /><i /></span>
   </span>;
@@ -151,52 +147,6 @@ export function PlayerStylePreview({ style, wallpaper }: { style: PlayerStyle; w
         </span>
       </> : null}
     </span>
-  </span>;
-}
-
-/** A quota's circle, filled as far as it is used. */
-function UsageRing({ used, color }: { used: number; color: string }) {
-  return <svg className="bar-ring" viewBox="0 0 20 20">
-    <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="2.6" />
-    <circle cx="10" cy="10" r="7.5" fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round"
-      strokeDasharray={`${(used / 100) * 47.1} 47.1`} transform="rotate(-90 10 10)" />
-  </svg>;
-}
-
-/** One AI's usage in the bar with each design of its percentage: in the notch,
- * classic shows logo, percentage and circle; in capsules, logo and percentage;
- * circle puts the circle before the percentage; border fills the rim. */
-export function UsageGaugePreview({ gauge, notch = false, wallpaper }: { gauge: UsageGauge; notch?: boolean; wallpaper: string | null }) {
-  const inNotch = notch && gauge !== "border";
-  const content = gauge === "ring"
-    ? <><UsageRing used={40} color="#d97757" /><b>40%</b></>
-    : <>
-        <img src={claudeLogo} alt="" />
-        <b>40%</b>
-        {inNotch ? <UsageRing used={40} color="#d97757" /> : null}
-      </>;
-  return <span className="preview-screen preview-gauge" data-notch={inNotch ? "" : undefined}>
-    {wallpaper ? <img className="preview-wallpaper" src={wallpaper} alt="" /> : null}
-    <MiniBar />
-    {inNotch
-      ? <span className="island-notch gauge-notch" data-gauge={gauge}>
-          <svg viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0 0h140c-7 0-9 3-9 8v8c0 6-4 10-10 10H19C13 26 9 22 9 16V8C9 3 7 0 0 0z" /></svg>
-          <span className="island-content">{content}</span>
-        </span>
-      : <span className="island-bubble gauge-capsule" data-gauge={gauge}>
-          {gauge === "border" ? <svg className="gauge-rim" viewBox="0 0 52 19">
-            <rect x="1" y="1" width="50" height="17" rx="8.5" />
-            <rect x="1" y="1" width="50" height="17" rx="8.5" pathLength="100" strokeDasharray="40 100" />
-          </svg> : null}
-          {content}
-        </span>}
-  </span>;
-}
-
-/** Only the island's equalizer: the bars the option adds, nothing else. */
-export function MusicVisualizerPreview({ on }: { on: boolean }) {
-  return <span className="preview-visualizer" data-on={on ? "" : undefined}>
-    <span className="viz-bars"><i /><i /><i /><i /></span>
   </span>;
 }
 
@@ -238,9 +188,9 @@ export function TintSwatches({ value, auto, custom, onChange }: {
 }
 
 /** The left end of the menu bar with one look of the icon. */
-export function MenuIconPreview({ icon, picture }: { icon: "ring" | "windows" | "macos" | "custom"; picture?: string | null }) {
+export function MenuIconPreview({ icon }: { icon: "ring" | "windows" | "macos" }) {
   return <span className="preview-menu-icon">
-    {icon === "custom" && picture ? <img src={picture} alt="" /> : icon === "macos" ? (
+    {icon === "macos" ? (
       <svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">
         <path d="M23.934 18.947c-.598 1.324-.884 1.916-1.652 3.086c-1.073 1.634-2.588 3.673-4.461 3.687c-1.666.014-2.096-1.087-4.357-1.069c-2.261.011-2.732 1.089-4.4 1.072c-1.873-.017-3.307-1.854-4.381-3.485c-3.003-4.575-3.32-9.937-1.464-12.79C4.532 7.425 6.61 6.237 8.561 6.237c1.987 0 3.236 1.092 4.879 1.092c1.594 0 2.565-1.095 4.863-1.095c1.738 0 3.576.947 4.889 2.581c-4.296 2.354-3.598 8.49.742 10.132M16.559 4.408c.836-1.073 1.47-2.587 1.24-4.131c-1.364.093-2.959.964-3.891 2.092c-.844 1.027-1.544 2.553-1.271 4.029c1.488.048 3.028-.839 3.922-1.99" />
       </svg>
@@ -248,7 +198,6 @@ export function MenuIconPreview({ icon, picture }: { icon: "ring" | "windows" | 
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         {icon === "ring" ? <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.6" /> : null}
         {icon === "windows" ? <path d="M2 2h5.5v5.5H2zM8.5 2H14v5.5H8.5zM2 8.5h5.5V14H2zM8.5 8.5H14V14H8.5z" /> : null}
-        {icon === "custom" ? <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : null}
       </svg>
     )}
     <i />
@@ -293,22 +242,6 @@ export function MusicTilePreview() {
       <span className="bar-song"><i /><i /></span>
       <span className="bar-wave"><i /><i /><i /><i /></span>
     </span>
-  </BarStrip>;
-}
-
-/** Two providers' limits with their own logos and rings, as the island shows them. */
-export function UsageTilePreview() {
-  return <BarStrip>
-    <span className="bar-item"><img className="bar-logo" src={claudeLogo} alt="" /><b>40%</b><UsageRing used={40} color="#d97757" /></span>
-    <span className="bar-item"><img className="bar-logo" src={codexLogo} alt="" /><b>57%</b><UsageRing used={57} color="#7fb2ff" /></span>
-  </BarStrip>;
-}
-
-/** A mouse and headphones with their charge, as in the bar. */
-export function AccessoriesTilePreview() {
-  return <BarStrip>
-    <span className="bar-item"><BarIcon name="mouse" /><b>82%</b></span>
-    <span className="bar-item"><BarIcon name="headset" /><b>64%</b></span>
   </BarStrip>;
 }
 
@@ -370,67 +303,6 @@ export function HidingPreview({ mode, target, wallpaper }: { mode: HidingMode; t
       : <span className="preview-dock hiding-subject" data-position="bottom" style={{ "--mini-icon": "6px" } as CSSProperties}>{MINI_ICONS}</span>}
     <span className="preview-window hiding-window"><i /><i /><i /></span>
     {mode === "automatic" ? <svg className="hiding-pointer" viewBox="0 0 12 16"><path d="M1 1v12l3.2-3 2.3 5 2-.9-2.2-4.9H10z" /></svg> : null}
-  </span>;
-}
-
-/** The cards in the order the Dock shows them (`Config::dock_widgets`): the
- * saved order, then any card it lacks where that card first appears. */
-export function dockWidgets(saved: readonly string[] | undefined): DockWidget[] {
-  const all: DockWidget[] = ["clock", "weather"];
-  const order = (saved ?? []).filter((w, i, list): w is DockWidget => all.includes(w as DockWidget) && list.indexOf(w) === i);
-  all.forEach((w, i) => { if (!order.includes(w)) order.splice(Math.min(i, order.length), 0, w); });
-  return order;
-}
-
-/** The end of the Dock with the clock beside the weather, in their order,
- * reading the time now as the Dock does: "10:45" over "Mar, 8 dic". */
-/** The weather card as the Dock draws it: on its blue sky or on the Dock's
- * glass, with the place and the conditions or, compact, the degrees alone. */
-function MiniWeather({ style, compact = false, degrees = "18°" }: { style: WeatherStyle; compact?: boolean; degrees?: string }) {
-  return <span className="mini-weather" data-style={style} data-compact={compact ? "" : undefined}>
-    {compact ? null : <span className="mini-weather-lines"><i /><i /></span>}
-    <b>{degrees}</b>
-    <i className="mini-weather-sun" />
-  </span>;
-}
-
-/** The weather card on a little Dock over the wallpaper, as the clock's. */
-export function WeatherCardPreview({ on, style, compact, degrees, wallpaper }: {
-  on: boolean; style: WeatherStyle; compact: boolean; degrees: string; wallpaper: string | null;
-}) {
-  return <span className="preview-screen preview-clock preview-weather" data-on={on ? "" : undefined}>
-    {wallpaper ? <img className="preview-wallpaper" src={wallpaper} alt="" /> : null}
-    <span className="clock-dock">{MINI_ICONS}<span className="clock-cards"><MiniWeather style={style} compact={compact} degrees={degrees} /></span></span>
-  </span>;
-}
-
-/** One style of the weather card, alone on a strip of the Dock's glass. */
-export function WeatherStylePreview({ style, wallpaper }: { style: WeatherStyle; wallpaper: string | null }) {
-  return <span className="preview-screen preview-weather-style">
-    {wallpaper ? <img className="preview-wallpaper" src={wallpaper} alt="" /> : null}
-    <span className="clock-dock"><MiniWeather style={style} /></span>
-  </span>;
-}
-
-export function DockClockPreview({ on, weather, weatherStyle = "sky", order, locale, wallpaper }: {
-  on: boolean; weather: boolean; weatherStyle?: WeatherStyle; order: DockWidget[]; locale: string; wallpaper: string | null;
-}) {
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).formatToParts(now);
-  const time = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
-  const marker = parts.find((p) => p.type === "dayPeriod")?.value ?? "";
-  const day = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(now).replace(/\./g, "");
-  const date = day.charAt(0).toLocaleUpperCase(locale) + day.slice(1);
-  const cards = order.filter((w) => w === "clock" || weather).map((w) => w === "weather"
-    ? <MiniWeather key={w} style={weatherStyle} />
-    : <span key={w} className="mini-clock">
-        <span className="mini-time">{time}{marker ? <small>{marker}</small> : null}</span>
-        <span className="mini-date">{date}</span>
-        <svg className="mini-drag" viewBox="0 0 24 8" aria-hidden="true"><path d="M2 4h20M2 4l3-3M2 4l3 3M22 4l-3-3M22 4l-3 3" /></svg>
-      </span>);
-  return <span className="preview-screen preview-clock" data-on={on ? "" : undefined}>
-    {wallpaper ? <img className="preview-wallpaper" src={wallpaper} alt="" /> : null}
-    <span className="clock-dock">{MINI_ICONS}<span className="clock-cards">{cards}</span></span>
   </span>;
 }
 

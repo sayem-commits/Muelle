@@ -459,6 +459,21 @@ impl Config {
                     loc.latitude_e2 == city.latitude_e2 && loc.longitude_e2 == city.longitude_e2
                 })
         });
+        // Removed features: always off, whatever a saved or hand-edited
+        // file says. Their settings are no longer offered.
+        self.mascot = false;
+        self.mascot_break_reminder = false;
+        self.weather = false;
+        self.dock_clock = false;
+        self.ai_usage = false;
+        self.menu_bar_island_ai_notices = false;
+        self.menu_bar_shelf = false;
+        self.accessory_battery = false;
+        self.menu_bar_music_visualizer = false;
+        if self.menu_bar_icon == MenuBarIcon::Custom {
+            self.menu_bar_icon = MenuBarIcon::Windows;
+            self.menu_bar_icon_file = None;
+        }
         self
     }
 
@@ -547,9 +562,9 @@ impl Default for Config {
             menu_bar: true,
             menu_bar_auto_hide: false,
             menu_bar_smart_hide: false,
-            ai_usage: true,
+            ai_usage: false,
             menu_bar_music: true,
-            menu_bar_music_visualizer: true,
+            menu_bar_music_visualizer: false,
             menu_bar_local_music: true,
             menu_bar_music_folder: None,
             menu_bar_island_style: IslandStyle::Notch,
@@ -579,14 +594,14 @@ impl Default for Config {
             menu_bar_island_cover_tint: false,
             menu_bar_island_dark_popups: true,
             menu_bar_island_ai_notices: false,
-            menu_bar_shelf: true,
+            menu_bar_shelf: false,
             menu_bar_clock_target: None,
             menu_bar_circle: true,
             menu_bar_circle_menu: true,
             menu_bar_icon: MenuBarIcon::Windows,
             menu_bar_icon_file: None,
             accessory_battery: false,
-            weather: true,
+            weather: false,
             weather_compact: false,
             weather_style: WeatherStyle::Sky,
             dock_clock: false,
@@ -601,7 +616,7 @@ impl Default for Config {
             separate_pinned: true,
             bounce_on_open: true,
             dock_shimmer: true,
-            mascot: true,
+            mascot: false,
             mascot_character: MascotCharacter::Santa,
             mascot_always_visible: true,
             mascot_break_reminder: false,

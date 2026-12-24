@@ -188,7 +188,7 @@ export function SearchSection({ t, search, onChange, flush }: SearchSectionProps
 
   const toggle = (
     key: "keepQuery" | "closeOnBlur" | "compact" | "headers" | "glass" | "showApps" | "showSystemSettings" |
-      "showFolders" | "showFiles" | "showContents" | "showDefinitions" | "showCalculator" |
+      "showFolders" | "showFiles" | "showContents" | "showCalculator" |
       "showAddresses" | "showWebSearch" | "learn" | "hiddenFiles" | "keywordsEnabled",
     label: string,
     hint?: string,
@@ -363,8 +363,6 @@ export function SearchSection({ t, search, onChange, flush }: SearchSectionProps
                 {...SEARCH_LIMITS.contentResults} unit=""
                 onChange={(contentResults) => onChange({ contentResults })} />
             </SubRow>
-            {toggle("showDefinitions", t.searchShowDefinitions,
-              status?.dictionary === false ? t.searchDictionaryMissing : undefined)}
             {toggle("showCalculator", t.searchShowCalculator)}
             {toggle("showAddresses", t.searchShowAddresses)}
             {toggle("showWebSearch", t.searchShowWeb)}

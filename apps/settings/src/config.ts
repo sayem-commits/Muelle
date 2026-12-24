@@ -116,9 +116,8 @@ export const SEARCH_LIMITS = {
 } as const;
 
 /** Mirrors `muelle_config::MenuBarIcon`. */
-export type MenuBarIcon = "ring" | "windows" | "macos" | "custom";
+export type MenuBarIcon = "ring" | "windows" | "macos";
 /** Why a picture was refused: `muelle_shell::menu_icon::Problem` codes. */
-export type IconProblem = "format" | "size" | "square" | "dimensions" | "save";
 
 /** Mirrors `muelle_config::Config`. */
 export interface Config {
@@ -281,11 +280,9 @@ export const loadConfig = () => invoke<Config>("get_config");
 export const logError = (context: string) => (error: unknown) => {
   void invoke<void>("log_frontend_error", { context, message: String(error) }).catch(() => { });
 };
-export const takeSettingsTarget = () =>
-  invoke<"weather" | null>("settings_target");
 export const defaultConfig = () => invoke<Config>("default_config");
-export const saveConfig = (patch: Partial<Config>, previewMascot = false) =>
-  invoke<Config>("set_config", { patch, previewMascot });
+export const saveConfig = (patch: Partial<Config>) =>
+  invoke<Config>("set_config", { patch });
 export const getAutostart = () => invoke<boolean>("get_autostart");
 /** Current Windows values for display only; never merge these into Config. */
 export interface WindowsPreferences {
@@ -322,9 +319,6 @@ export const pickClockTarget = (
   all: string,
 ) => invoke<string | null>("pick_clock_target", { current, apps, all });
 /** The kept copy of the picture chosen; null if the user cancels. */
-export const pickMenuIcon = (current: string | null, images: string) =>
-  invoke<string | null>("pick_menu_icon", { current, images });
-export const menuIconPreview = (path: string) => invoke<string | null>("menu_icon_preview", { path });
 export interface UpdateInfo {
   version: string;
   /** Release page with the notes, if the manifest has one. */
@@ -398,8 +392,6 @@ export interface SearchStatus {
   running: boolean;
   /** The shortcut in effect; null if none could be claimed. */
   hotkey: string | null;
-  /** Whether definitions have a dictionary to come from. */
-  dictionary: boolean;
 }
 export const loadSearchStatus = () => invoke<SearchStatus>("search_status");
 /** Releases the search shortcut while a new one is typed, then claims it again. */

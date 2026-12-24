@@ -349,7 +349,7 @@ impl Default for SearchConfig {
             show_folders: true,
             show_files: true,
             show_contents: true,
-            show_definitions: true,
+            show_definitions: false,
             show_calculator: true,
             show_addresses: true,
             show_web_search: true,
@@ -423,6 +423,8 @@ impl SearchConfig {
         if !is_search_address(&self.custom_search) {
             self.custom_search.clear();
         }
+        // Offline definitions were removed: always off.
+        self.show_definitions = false;
         // The last entry for a word wins.
         let mut keywords: Vec<SearchKeyword> = Vec::new();
         for keyword in self
