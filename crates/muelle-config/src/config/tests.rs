@@ -181,7 +181,9 @@ fn supported_languages_round_trip_without_changing_other_settings() -> Result<()
     }
     // Languages from other versions are no longer offered: they read as
     // Auto (and the app shows English), never as a broken file.
-    for code in ["es", "fr", "de", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa"] {
+    for code in [
+        "es", "fr", "de", "zh", "hi", "ar", "bn", "pt", "ru", "ko", "fa",
+    ] {
         let value = serde_json::json!({"language": code, "iconSize": 56});
         let config: Config = serde_json::from_value(value)?;
         assert_eq!(config.language, Language::Auto, "{code}");
