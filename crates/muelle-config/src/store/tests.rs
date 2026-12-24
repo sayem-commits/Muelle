@@ -46,7 +46,7 @@ fn settings_patch_keeps_dock_edits_made_since_opening() -> Result<(), ConfigErro
 }
 
 #[test]
-fn accessory_monitoring_is_opt_in_and_its_preference_round_trips() -> Result<(), ConfigError> {
+fn accessory_monitoring_was_removed_and_stays_off() -> Result<(), ConfigError> {
     let path = scratch("accessory-monitoring");
     assert!(!Config::default().accessory_battery);
     for enabled in [true, false] {
@@ -54,10 +54,10 @@ fn accessory_monitoring_is_opt_in_and_its_preference_round_trips() -> Result<(),
             &path,
             serde_json::Map::from_iter([("accessoryBattery".into(), enabled.into())]),
         )?;
-        assert_eq!(saved.accessory_battery, enabled);
+        assert!(!saved.accessory_battery);
         assert_eq!(
             load(&path)?.map(|config| config.accessory_battery),
-            Some(enabled)
+            Some(false)
         );
     }
     Ok(())
@@ -83,10 +83,10 @@ fn retired_status_overrides_are_ignored_without_changing_other_preferences()
             source,
         })?;
         let loaded = load(&path)?.unwrap_or_default();
-        assert!(!loaded.show_start && loaded.accessory_battery);
+        assert!(!loaded.show_start && !loaded.accessory_battery);
         patch.insert("iconSize".into(), 64.into());
         let saved = update_preferences(&path, patch)?;
-        assert!(!saved.show_start && saved.accessory_battery);
+        assert!(!saved.show_start && !saved.accessory_battery);
         assert_eq!(saved.icon_size, 64);
         let json = serde_json::to_value(load(&path)?.unwrap_or_default())?;
         for key in [
@@ -178,14 +178,14 @@ fn persistent_replacement_failure_reports_the_cause_and_preserves_saved_preferen
     let initial = Config::default();
     save(&path, &initial)?;
     let reader = File::options().read(true).share_mode(3).open(&path)?;
-    let patch = || serde_json::Map::from_iter([("weather".into(), true.into())]);
+    let patch = || serde_json::Map::from_iter([("autoHide".into(), true.into())]);
     let error = update_preferences(&path, patch())
         .err()
         .ok_or("replacement must fail while the reader holds the saved file")?;
     assert!(error.to_string().contains("(os error 5)"));
     assert_eq!(load(&path)?, Some(initial));
     drop(reader);
-    assert!(update_preferences(&path, patch())?.weather);
+    assert!(update_preferences(&path, patch())?.auto_hide);
     Ok(())
 }
 
@@ -257,7 +257,7 @@ fn load_should_give_older_files_the_new_behavior_defaults() {
     assert!(config.check_updates);
     // Files from before automatic updates get them, like new installs.
     assert!(config.auto_update);
-    assert!(config.ai_usage);
+    assert!(!config.ai_usage);
     assert!(config.menu_bar_music);
     assert!(!config.accessory_battery);
     assert!(!config.show_minimized);

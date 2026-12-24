@@ -1020,7 +1020,9 @@ mod tests {
         ]);
         let word = definition();
         let history = History::default();
-        let rows = with_extras("report", &names, &history, &settings(), Some(&word), &found);
+        let mut config = settings();
+        config.show_definitions = true;
+        let rows = with_extras("report", &names, &history, &config, Some(&word), &found);
         assert_eq!(rows.len(), ROWS);
         let sections: Vec<&str> = rows.iter().map(|r| r.section).collect();
         assert_eq!(sections[0], "Top Hit");

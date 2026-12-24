@@ -41,9 +41,11 @@ fn menu_bar_extras_start_on_and_keep_saved_choices() -> Result<(), serde_json::E
 }
 
 #[test]
-fn island_shelf_defaults_to_on_and_explicit_off_is_preserved() -> Result<(), serde_json::Error> {
+fn island_shelf_was_removed_and_stays_off() -> Result<(), serde_json::Error> {
     let missing: Config = serde_json::from_str("{}")?;
-    assert!(missing.menu_bar_shelf);
+    assert!(!missing.menu_bar_shelf);
+    let enabled: Config = serde_json::from_str(r#"{"menuBarShelf":true}"#)?;
+    assert!(!enabled.sanitized().menu_bar_shelf);
 
     let disabled: Config = serde_json::from_str(r#"{"menuBarShelf":false}"#)?;
     assert!(!disabled.menu_bar_shelf);
@@ -213,10 +215,12 @@ fn the_menu_bar_stays_visible_unless_another_mode_is_chosen() -> Result<(), serd
 }
 
 #[test]
-fn santa_is_enabled_by_default_without_replacing_saved_mascot_choices()
+fn santa_stays_the_default_character_and_saved_mascot_choices_still_parse()
 -> Result<(), serde_json::Error> {
     assert_eq!(Config::default().mascot_character, MascotCharacter::Santa);
-    assert!(Config::default().mascot);
+    assert!(!Config::default().mascot);
+    let enabled: Config = serde_json::from_str(r#"{"mascot":true}"#)?;
+    assert!(!enabled.sanitized().mascot);
     assert!(!Config::default().mascot_break_reminder);
     let saved: Config = serde_json::from_str(r#"{"mascot":false,"mascotCharacter":"crab"}"#)?;
     assert!(!saved.mascot);
@@ -289,11 +293,13 @@ fn the_system_monitor_is_off_unless_chosen() -> Result<(), serde_json::Error> {
 }
 
 #[test]
-fn the_music_visualizer_is_on_by_default_and_preserves_saved_choice()
--> Result<(), serde_json::Error> {
-    assert!(Config::default().menu_bar_music_visualizer);
+fn the_music_visualizer_was_removed_and_stays_off() -> Result<(), serde_json::Error> {
+    assert!(!Config::default().menu_bar_music_visualizer);
     let older: Config = serde_json::from_str("{}")?;
-    assert!(older.menu_bar_music_visualizer);
+    assert!(!older.menu_bar_music_visualizer);
+    let enabled: Config = serde_json::from_str(r#"{"menuBarMusicVisualizer":true}"#)?;
+    assert!(enabled.menu_bar_music_visualizer);
+    assert!(!enabled.sanitized().menu_bar_music_visualizer);
     let chosen: Config = serde_json::from_str(r#"{"menuBarMusicVisualizer":false}"#)?;
     assert!(!chosen.menu_bar_music_visualizer);
     Ok(())
@@ -578,15 +584,17 @@ fn dock_clock_is_off_and_cards_keep_their_dragged_order() {
         read(r#"{"weatherStyle":"neon"}"#).weather_style,
         WeatherStyle::Sky
     );
-    assert_eq!(read("{}").dock_widgets(), [Weather]);
+    assert!(read("{}").dock_widgets().is_empty());
+    assert_eq!(read(r#"{"weather":true}"#).dock_widgets(), [Weather]);
     assert_eq!(
-        read(r#"{"dockClock":true}"#).dock_widgets(),
+        read(r#"{"weather":true,"dockClock":true}"#).dock_widgets(),
         [Clock, Weather]
     );
-    let dragged = r#"{"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
+    let dragged = r#"{"weather":true,"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
     assert_eq!(read(dragged).dock_widgets(), [Weather, Clock]);
     // Unknown, repeated and missing cards.
-    let odd = r#"{"dockClock":true,"dockWidgetOrder":["radar","weather","weather"]}"#;
+    let odd =
+        r#"{"weather":true,"dockClock":true,"dockWidgetOrder":["radar","weather","weather"]}"#;
     assert_eq!(read(odd).dock_widgets(), [Clock, Weather]);
     let hidden = r#"{"weather":false,"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
     assert_eq!(read(hidden).dock_widgets(), [Clock]);
