@@ -20,11 +20,17 @@ if ($EventName -eq 'push' -and $RefName -cne "v$Version") {
 if ($EventName -eq 'push' -and -not $Organization.Trim()) {
     return [pscustomobject]@{ Mode = 'Unsigned'; Policy = ''; Version = $Version }
 }
-if (-not $Organization.Trim() -or -not $Project.Trim() -or -not $TokenPresent) {
-    throw 'Configure SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and the SIGNPATH_API_TOKEN secret before requesting signing.'
-}
+$signPathConfigured = [bool]($Organization.Trim() -and $Project.Trim() -and $TokenPresent)
 if ($EventName -eq 'workflow_dispatch') {
+    if (-not $signPathConfigured) {
+        # No SignPath configured in this repository: a manual run builds an
+        # unsigned installer artifact instead of failing before it starts.
+        return [pscustomobject]@{ Mode = 'Unsigned'; Policy = ''; Version = $Version }
+    }
     return [pscustomobject]@{ Mode = 'Test'; Policy = 'test-signing'; Version = $Version }
+}
+if (-not $signPathConfigured) {
+    throw 'Configure SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and the SIGNPATH_API_TOKEN secret before requesting signing.'
 }
 if ($Policy -cne 'release-signing') {
     throw 'A public release requires SIGNPATH_SIGNING_POLICY_SLUG=release-signing. Use Actions > Release > Run workflow for isolated test-signing; it does not create a release.'

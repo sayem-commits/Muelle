@@ -52,7 +52,9 @@ try {
     Assert-Rejected 'unknown policy on public release' { & $modeScript -EventName push @common -Policy typo } '*public release requires*'
     Assert-Rejected 'missing production pin' { & $modeScript -EventName push @common -Policy release-signing } '*production certificate thumbprint*'
     Assert-Rejected 'test certificate as production pin' { & $modeScript -EventName push @common -Policy release-signing -ProductionThumbprint $testPin } '*production certificate thumbprint*'
-    Assert-Rejected 'test without configuration' { & $modeScript -EventName workflow_dispatch -Version 0.1.17 } '*Configure SIGNPATH*'
+    $lane = & $modeScript -EventName workflow_dispatch -Version 0.1.17
+    if ($lane.Mode -ne 'Unsigned' -or $lane.Policy -ne '') { throw 'Manual runs without SignPath must build unsigned.' }
+    Write-Host 'PASS: manual run without SignPath configuration builds unsigned instead of failing'
     Assert-Rejected 'tag mismatch' { & $modeScript -EventName push -Version 0.1.17 -RefName v0.1.16 } '*does not match*'
     & $verifyScript -Mode Production -ProductionThumbprint $prodPin -Path $fixture -ReportDirectory $root
     $report = @(Get-Content (Join-Path $root 'signature-report.json') -Raw | ConvertFrom-Json)
@@ -80,8 +82,9 @@ try {
     Assert-Rejected 'missing signer' { & $verifyScript -Mode Production -ProductionThumbprint $prodPin -Path $fixture } '*no Authenticode signature*'
     $workflow = Get-Content (Join-Path $PSScriptRoot '../.github/workflows/release.yml') -Raw
     foreach ($name in @('Get the SBOM', 'Prepare release files', 'Attest the installer', "Attest the installer's SBOM", 'Create draft release')) {
-        if ($workflow -notmatch ("- name: " + [regex]::Escape($name) + "\r?\n        if: env.SIGNING_MODE != 'Test'")) {
-            throw "$name must exclude the test lane."
+        $releaseOnly = "if: env\.SIGNING_MODE == 'Production' \|\| \(env\.SIGNING_MODE == 'Unsigned' && github\.event_name == 'push'\)"
+        if ($workflow -notmatch ("- name: " + [regex]::Escape($name) + "\r?\n        " + $releaseOnly)) {
+            throw "$name must exclude the test lane and manual unsigned runs."
         }
     }
     if ($workflow -notmatch "- name: Sign the final production installer for the updater\r?\n        if: env.SIGNING_MODE == 'Production'") {

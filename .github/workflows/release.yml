@@ -118,6 +118,18 @@ jobs:
             }
           }
 
+      # A manual run without SignPath configured stops after building: keep
+      # the unsigned installer as a downloadable artifact. It never reaches
+      # the release steps below, which need a tag and an updater signature.
+      - name: Upload the unsigned installer artifact
+        if: github.event_name == 'workflow_dispatch' && env.SIGNING_MODE == 'Unsigned'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Muelle-${{ env.VERSION }}-unsigned-installer
+          path: target/release/bundle/nsis/Muelle_${{ env.VERSION }}_x64-setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Retain matching native crash symbols separately
         uses: actions/upload-artifact@v7
         with:
@@ -328,7 +340,7 @@ jobs:
           retention-days: 14
 
       - name: Get the SBOM
-        if: env.SIGNING_MODE != 'Test'
+        if: env.SIGNING_MODE == 'Production' || (env.SIGNING_MODE == 'Unsigned' && github.event_name == 'push')
         uses: actions/download-artifact@v8
         with:
           name: sbom
@@ -337,7 +349,7 @@ jobs:
       # latest.json is what the in-app updater reads; Muelle-Setup.exe is a
       # stable name for the website's "latest" download link.
       - name: Prepare release files
-        if: env.SIGNING_MODE != 'Test'
+        if: env.SIGNING_MODE == 'Production' || (env.SIGNING_MODE == 'Unsigned' && github.event_name == 'push')
         shell: pwsh
         run: |
           $nsis = 'target/release/bundle/nsis'
@@ -376,20 +388,20 @@ jobs:
       # from the tagged commit, and which SBOM it was built with:
       #   gh attestation verify Muelle-Setup.exe --repo crafter-station/Muelle
       - name: Attest the installer
-        if: env.SIGNING_MODE != 'Test'
+        if: env.SIGNING_MODE == 'Production' || (env.SIGNING_MODE == 'Unsigned' && github.event_name == 'push')
         uses: actions/attest@v4
         with:
           subject-path: upload/*.exe
 
       - name: Attest the installer's SBOM
-        if: env.SIGNING_MODE != 'Test'
+        if: env.SIGNING_MODE == 'Production' || (env.SIGNING_MODE == 'Unsigned' && github.event_name == 'push')
         uses: actions/attest@v4
         with:
           subject-path: upload/*.exe
           sbom-path: upload/Muelle_${{ env.VERSION }}_sbom.cdx.json
 
       - name: Create draft release
-        if: env.SIGNING_MODE != 'Test'
+        if: env.SIGNING_MODE == 'Production' || (env.SIGNING_MODE == 'Unsigned' && github.event_name == 'push')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
