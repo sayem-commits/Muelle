@@ -584,15 +584,17 @@ fn dock_clock_is_off_and_cards_keep_their_dragged_order() {
         read(r#"{"weatherStyle":"neon"}"#).weather_style,
         WeatherStyle::Sky
     );
-    assert_eq!(read("{}").dock_widgets(), [Weather]);
+    assert!(read("{}").dock_widgets().is_empty());
+    assert_eq!(read(r#"{"weather":true}"#).dock_widgets(), [Weather]);
     assert_eq!(
-        read(r#"{"dockClock":true}"#).dock_widgets(),
+        read(r#"{"weather":true,"dockClock":true}"#).dock_widgets(),
         [Clock, Weather]
     );
-    let dragged = r#"{"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
+    let dragged = r#"{"weather":true,"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
     assert_eq!(read(dragged).dock_widgets(), [Weather, Clock]);
     // Unknown, repeated and missing cards.
-    let odd = r#"{"dockClock":true,"dockWidgetOrder":["radar","weather","weather"]}"#;
+    let odd =
+        r#"{"weather":true,"dockClock":true,"dockWidgetOrder":["radar","weather","weather"]}"#;
     assert_eq!(read(odd).dock_widgets(), [Clock, Weather]);
     let hidden = r#"{"weather":false,"dockClock":true,"dockWidgetOrder":["weather","clock"]}"#;
     assert_eq!(read(hidden).dock_widgets(), [Clock]);
